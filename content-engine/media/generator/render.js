@@ -134,7 +134,7 @@ ${s.sub ? `<div class="sub">${esc(s.sub)}</div>` : ''}
 </body></html>`;
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' }).catch(() => chromium.launch());
+  const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 2 });
   const p = await ctx.newPage();
   const all = specs({ stats, barsV, barsH, quote, list, panels, C, W, esc });

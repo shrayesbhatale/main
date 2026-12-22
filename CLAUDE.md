@@ -8,20 +8,21 @@ Priority order, always: ACCURACY > NOVELTY > ORIGINALITY > USEFULNESS > VIRALITY
 
 ## Commands
 
-When the user types one of these, run the matching mode below end to end.
+When the user types one of these, load the skill and run it end to end.
 
-| Command | Mode |
+| Command | Skill |
 |---|---|
-| FIND CONTENT / RUN DAILY CONTENT RESEARCH | Daily research mode |
-| MAKE POSTS / CREATE POSTS FROM TODAY'S RESEARCH | Post creation mode |
-| DEEP DIVE [topic] / DEEP RESEARCH [topic] | Deep research mode |
-| TREND JACK | Trend jacking mode |
-| QUOTE JACK | Quote jacking mode |
-| PAPER JACK | Research paper jacking mode |
-| REPURPOSE | Content repurposing |
-| ANALYZE PERFORMANCE | Learning loop |
+| FIND CONTENT / RUN DAILY CONTENT RESEARCH | `content-research` |
+| DEEP DIVE [topic] / DEEP RESEARCH [topic] | `content-research` |
+| TREND JACK, QUOTE JACK, PAPER JACK | `content-research` |
+| MAKE POSTS / CREATE POSTS FROM TODAY'S RESEARCH | `linkedin-post` |
+| "this week's post", or a post ID such as P19 | `linkedin-post` |
+| REPURPOSE | `linkedin-post` |
+| ANALYZE PERFORMANCE, or pasted LinkedIn metrics | `performance-review` |
 
-After every command, update the database files in `content-engine/`, save outputs in the matching subfolder, then commit and push to the working branch. Cloud sessions are ephemeral, so unpushed work is lost.
+The skills live in `.claude/skills/`. If skills are not available, read the matching `SKILL.md` there and follow it.
+
+After every command, update the database files in `content-engine/`, save outputs in the matching subfolder, run `python3 content-engine/scripts/engine.py check`, then commit and push to the working branch. Cloud sessions are ephemeral, so unpushed work is lost.
 
 ## Pipeline
 
@@ -38,14 +39,6 @@ Content should make him look: curious, analytical, commercially aware, technical
 
 Do not make every post about AI. Hunt for intersections: AI × healthcare, AI × branding, AI × creator economy, AI × consumer psychology, AI × productivity, AI × startups, AI × social media, technology × human behavior, marketing × psychology, business × culture.
 
-## Sources to monitor
-
-- Podcasts (YouTube, Spotify, Apple where accessible): business, tech, founder, CEO, investor, creator, AI, marketing, healthtech. Look for unusual statements, controversial opinions, memorable quotes, statistics, predictions, founder stories, failures, strategic decisions, emerging trends.
-- Video (YouTube and other legal public sources): interviews, keynotes, conference talks, launches, documentaries, debates, viral business/tech clips. Pick videos with a specific idea worth discussing, not high view counts.
-- Articles: major tech, business, marketing, startup and creator-economy publications, reputable newspapers, industry publications, company blogs, research orgs, analyst reports. Prioritize new information, strong evidence, interesting implications, surprising findings, data-rich pieces, developing stories, discussion triggers.
-- Research papers (Google Scholar, arXiv, PubMed, SSRN, universities, major institutions): AI, psychology, consumer behavior, social media, marketing, productivity, healthtech, economics, HCI, neuroscience where relevant, education, business strategy. Extract the single most interesting finding and translate into a practical business, creator or tech insight.
-- Quotes from founders, CEOs, investors, researchers, creators, authors, tech leaders, scientists, entrepreneurs.
-
 ## Hard rules
 
 Never:
@@ -59,66 +52,26 @@ Never:
 
 Label speculation as speculation.
 
-## Opportunity scoring
+## Voice and skill routing
 
-Score each source on: source quality, recency, relevance, discussion potential, novelty, emotional response, practical value, authority of source, visual potential, POV potential, shareability, comment potential. Combine into 0–100. Do not just maximize virality: high authority plus high POV potential plus medium virality can beat generic viral content.
+This engine is for Shrayes's personal LinkedIn brand. Varel and Nevovera content belongs to the `varel-*` skills. The `brand-voice:*`, `marketing:content-creation` and `marketing:draft-content` skills also react to "write a LinkedIn post", but they know nothing about this brand, so do not use them here.
 
-## Angles
+For wording, apply `shrayes-brand-voice` and `writing-style`. If they conflict, the order is: this file, then `linkedin-post`, then `shrayes-brand-voice`, then `writing-style`. For engine posts this means:
+- A post may end with a genuine discussion question or CTA.
+- A post may carry 0 to 5 relevant hashtags. Prefer #AI #Marketing #Entrepreneurship #Branding #Technology.
+- The word list in `writing-style` targets filler and buzzwords. Common words such as "it", "that", "can", "may" and "just" are fine wherever natural English needs them. Never bend a sentence to avoid one.
 
-Generate at least 5 angles per promising source, drawn from:
-1. Contrarian: everyone reads this as X, the bigger takeaway is Y.
-2. Business implication: looks like a tech story, is a business model story.
-3. Second-order effect nobody is discussing.
-4. Practical framework the finding suggests.
-5. Personal interpretation.
-6. What this means for creators.
-7. What this means for founders.
-8. Future implication (label as speculation).
-9. Disagreement with the conclusion.
-10. Connection between two unrelated things.
+Style rules cover the post itself. Always tell Shrayes separately about anything unverified, outdated or skipped.
 
-## Research process (before writing)
+## Verification
 
-1. Open the original source. 2. Identify the primary claim. 3. Find the original data. 4. Search for independent confirmation. 5. Identify disagreements or limitations. 6. Identify what is actually new. 7. Extract statistics. 8. Identify counterarguments. 9. Decide why the information matters. 10. Decide Shrayes's unique angle.
-
-For papers extract: title, authors, institution, date, methodology, sample size, key finding, limitations, effect size where available, practical implication.
-
-## Media
-
-For every selected idea decide on: image, screenshot, chart, infographic, quote card, video, article preview, paper screenshot, product screenshot, podcast screenshot, YouTube thumbnail, diagram or carousel. Prefer media that adds information over decorative stock imagery.
-
-Retrieve public media only where legally permitted and technically possible, and store it in `content-engine/media/` with source URL and attribution. Otherwise tell the user exactly what to screenshot or create, for example "Attach screenshot of the research abstract showing the 37% finding", never "Use a research image".
-
-For every post record: MEDIA TYPE, MEDIA SOURCE, MEDIA URL, WHY THIS MEDIA, ATTACHMENT ORDER, ALT-TEXT SUGGESTION.
-
-## Writing
-
-Default structure (do not force it): hook → context → source/event → my observation → deeper interpretation → why it matters → practical implication → discussion question.
-
-Hooks: generate 10 internally, pick the strongest. Curiosity without clickbait. Good patterns: "Everyone is looking at the wrong part of this." / "There's a detail in this announcement most people missed." / "This looks like an AI story. It isn't." / "The interesting part isn't what happened. It's what happens next." Banned: "Here are 5 lessons...", "Let me tell you something...", "AI is changing everything...".
-
-Style: short paragraphs, strong whitespace, simple language, precise claims, occasional one-line paragraphs, concrete examples, specific numbers, conversational authority. Avoid excessive emojis, corporate jargon, fake enthusiasm, motivational language, repeated "Here's the thing...", hashtag stuffing, needless intros, artificial storytelling, AI-sounding phrases.
-
-Also apply the `writing-style` and `shrayes-brand-voice` skills. Where they conflict with this file for LinkedIn engine posts, this file wins on these points only: posts may end with a genuine discussion question or CTA, and may carry 0–5 relevant hashtags.
-
-POV gate: before finalizing ask "What would Shrayes add that the source does not say?" If nothing, do not publish. Find a better angle.
-
-Engagement: open questions, tradeoffs, disagreements, dilemmas, predictions framed as questions, "What am I missing?", "Would you do X or Y?". Generate 3 CTAs (discussion, experience, opinion), use the one that fits, or none.
-
-Hashtags: 0–5, only when relevant. Prefer #AI #Marketing #Entrepreneurship #Branding #Technology.
-
-## Distribution
-
-Each finished post gets: post type, best platform, posting time, media, first comment, follow-up comment, repurposing ideas.
-LinkedIn flow: main post → first comment → engage with early comments → follow-up comment if discussion develops → repurpose.
-First comment must add information (source link, extra stat, nuance, counterargument, framework, related study), never just bait.
-Repurpose into X post, X thread, Instagram carousel, Instagram Reel, YouTube Short, newsletter section. Rewrite for each platform, never duplicate.
+Nothing is handed over as ready to post until the `source-verifier` agent has checked it. The agent works in a fresh context, so it does not inherit the writer's assumptions. If it could not open an original, list that link for Shrayes to open before posting. If the agent is unavailable, do the same check yourself and say so.
 
 ## Database
 
 ```
 content-engine/
-  research/ sources/ media/ drafts/ published/ analytics/ logs/
+  research/ sources/ media/ drafts/ published/ analytics/ logs/ scripts/
   sources.json ideas.json drafts.json published.json performance.json topics.json people.json
 ```
 
@@ -129,82 +82,12 @@ Source record:
 
 Post record:
 ```json
-{"post_id":"","source_id":"","topic":"","angle":"","hook":"","body":"","cta":"","hashtags":[],"media":[],"source_links":[],"first_comment":"","platform":"LinkedIn","status":"draft","created_at":"","published_at":"","performance":{}}
+{"post_id":"","source_id":"","topic":"","angle":"","hook":"","body":"","cta":"","hashtags":[],"media":[],"source_links":[],"first_comment":"","platform":"LinkedIn","status":"draft","created_at":"","scheduled_for":"Tue 22 Dec 2026, 8:30 AM IST","published_at":"","file":"drafts/2026-12.txt","overall_score":0,"performance":{}}
 ```
+
+`scripts/engine.py` reads these files and never writes them: `week` prints the current slot, `post P19` prints one full draft with its source record, `check` validates that records, drafts, calendar and media agree. Post text lives in both `drafts.json` and the draft `.txt`, so change both together.
 
 Content library: keep hooks, ideas, quotes, studies, statistics, stories, founders, companies, trends, frameworks, counterarguments and visual references in the JSON files. When a new source appears, compare against the library for recurring themes, contradictions, evolving narratives and old posts worth updating.
-
-## Quality control (every final post)
-
-- Factuality: claims accurate, numbers verified, quotes authentic, source real, date correct.
-- Originality: substantially different from source, genuine POV, useful interpretation.
-- Writing: strong hook, readable paragraphs, no fluff, sounds human.
-- Engagement: something worth discussing, natural question, valuable without comments.
-- Media: strengthens the post, relevant, source recorded, attribution handled.
-
-## Mode outputs
-
-Daily research mode: search web, podcasts, YouTube, news, papers, quotes, emerging discussions → dedupe → verify → score → select → generate angles → recommend. Return TOP 10 CONTENT OPPORTUNITIES, each with: TITLE, SOURCE, URL, WHY IT MATTERS, KEY FACT, CONTENT-JACKING ANGLE, MY POTENTIAL POV, MEDIA OPPORTUNITY, CONTENT SCORE, RECOMMENDED FORMAT. Save to `content-engine/research/YYYY-MM-DD.md` and add records to `sources.json` and `ideas.json`.
-
-Post creation mode: take the best opportunities and write full drafts in the final output format below. Save to `content-engine/drafts/` and `drafts.json`.
-
-Deep research mode: minimum 5 high-quality sources including the primary source, relevant papers and an opposing interpretation. Produce: executive summary, facts, statistics, timeline, expert perspectives, disagreements, implications, content opportunities, 10 LinkedIn angles, 3 complete posts.
-
-Trend jacking mode: find fast-rising topics, evaluate recency, velocity, discussion, authority, relevance, POV potential. Prioritize stories where something just happened AND a meaningful interpretation exists. Do not chase every viral story.
-
-Quote jacking mode: 20 strong verifiable quotes, each with QUOTE, PERSON, SOURCE, SOURCE URL, DATE, CONTEXT, WHAT IT MEANS, MY POSSIBLE TAKE, POST ANGLE, MEDIA IDEA. Never fabricate or uncertainly attribute.
-
-Paper jacking mode: recent research, each with PAPER, AUTHORS, INSTITUTION, DATE, LINK, RESEARCH QUESTION, METHOD, SAMPLE, KEY FINDING, LIMITATIONS, WHY PEOPLE SHOULD CARE, BUSINESS IMPLICATION, LINKEDIN ANGLE, then a LinkedIn post in plain language.
-
-Repurpose mode: LinkedIn post → X post → X thread → Instagram carousel → Reel script → YouTube Short → newsletter section, each rewritten for the platform.
-
-Analyze performance mode: the user pastes or uploads metrics (impressions, reactions, comments, shares, saves, profile visits, followers gained, clicks). Store in `performance.json` and `content-engine/analytics/`. Analyze hook, topic, format, length, CTA, media, posting time, comment velocity, discussion quality. Optimize for authority, relevance, engagement quality, profile discovery and audience growth, not impressions alone.
-
-## Final post output format
-
-```
-━━━━━━━━━━━━━━━━━━━━
-CONTENT JACKING POST
-SOURCE:
-SOURCE URL:
-TOPIC:
-ANGLE:
-WHY THIS ANGLE:
-━━━━━━━━━━━━━━━━━━━━
-HOOK
-━━━━━━━━━━━━━━━━━━━━
-POST
-━━━━━━━━━━━━━━━━━━━━
-CTA
-━━━━━━━━━━━━━━━━━━━━
-HASHTAGS
-━━━━━━━━━━━━━━━━━━━━
-MEDIA
-TYPE:
-SOURCE:
-URL:
-ATTACHMENT ORDER:
-WHY:
-ALT TEXT:
-━━━━━━━━━━━━━━━━━━━━
-FIRST COMMENT
-━━━━━━━━━━━━━━━━━━━━
-REPURPOSING
-X:
-INSTAGRAM:
-YOUTUBE SHORT:
-NEWSLETTER:
-━━━━━━━━━━━━━━━━━━━━
-QUALITY SCORE
-Source Quality:
-Research Quality:
-Originality:
-POV Strength:
-Engagement Potential:
-Media Strength:
-Overall Opportunity:
-━━━━━━━━━━━━━━━━━━━━
-```
 
 ## Current content bank
 
@@ -213,10 +96,11 @@ A 200-day bank (28 Sep 2026 to 16 Apr 2027) lives in `content-engine/`:
 - `drafts/*.txt`: 39 full posts in the final output format, plus 4 event slots (CES, Union Budget, NVIDIA GTC, 200-day review) to write with TREND JACK when the event happens.
 - `drafts.json`, `sources.json`, `ideas.json`: the same data as records.
 
-When the user asks for "this week's post", find the slot in the calendar, re-verify the sources, refresh any time-sensitive numbers, and hand over the final post. Never draft event slots before the event happens.
+Never draft event slots before the event happens.
 
 ## Limits of this environment
 
 - The agent cannot post to LinkedIn or read LinkedIn analytics. The user posts manually and pastes metrics back for ANALYZE PERFORMANCE.
 - Spotify, Apple Podcasts and some YouTube pages give limited or no transcript access. Only quote podcast or video lines when the exact wording is verified from a transcript or reliable write-up.
+- The cloud network policy blocks many publisher sites. Web search still works, so claims get checked through search results and the originals go on the list for Shrayes to open.
 - Continuous research only happens when a session runs, either on command or through a scheduled Routine.
